@@ -1,18 +1,33 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h1>Dashboard</h1>
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+@php
+    $user = auth()->user();
+    $admin = $user->hasRole('admin');
+    $destinations = $admin
+        ? [
+            ['Products', 'products.index', 'Manage listings, inventory, and availability.'],
+            ['Categories', 'categories.index', 'Organize products and manage category visibility.'],
+            ['Orders', 'orders.index', 'Review orders and update their status.'],
+            ['Users', 'users.index', 'Review accounts and manage access.'],
+        ]
+        : [
+            ['Shop', 'products.index', 'Browse products and filter the catalog.'],
+            ['Cart', 'cart.index', 'Review items before placing an order.'],
+            ['Your orders', 'orders.index', 'Review your order history and status.'],
+            ['Profile', 'profile.edit', 'Update your account information and password.'],
+        ];
+@endphp
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
-            </div>
-        </div>
+<x-site-layout title="Dashboard" :admin="$admin">
+    <header class="mb-8">
+        <h1 class="vh-heading">{{ $admin ? 'Admin dashboard' : 'Your account' }}</h1>
+        <p class="mt-2 text-slate-600">Welcome, {{ $user->name }}.</p>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        @foreach ($destinations as [$label, $route, $description])
+            <a href="{{ route($route) }}" class="vh-surface block p-6 hover:border-indigo-400">
+                <h2 class="text-lg font-bold text-indigo-700">{{ $label }}</h2>
+                <p class="mt-2 text-sm text-slate-600">{{ $description }}</p>
+            </a>
+        @endforeach
     </div>
-</x-app-layout>
+</x-site-layout>

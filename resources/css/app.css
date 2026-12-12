@@ -1,3 +1,35 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-indigo-500;
+    }
+}
+
+@layer components {
+    .vh-container { @apply mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8; }
+    .vh-heading { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
+    .vh-surface { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+    .vh-alert { @apply mb-5 rounded-xl border px-4 py-3 text-sm; }
+    .vh-button { @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-transparent px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50; }
+    .vh-button-primary { @apply bg-indigo-600 text-white hover:bg-indigo-700; }
+    .vh-button-secondary { @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
+    .vh-button-danger { @apply bg-rose-700 text-white hover:bg-rose-800; }
+    .vh-input { @apply rounded-lg border-slate-300 text-slate-900 focus:border-indigo-500 focus:ring-indigo-500; }
+    .vh-nav-link { @apply inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100; }
+    .vh-nav-link[aria-current="page"] { @apply bg-indigo-50 text-indigo-800; }
+    .vh-admin-link { @apply block min-h-10 rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800; }
+    .vh-admin-link[aria-current="page"] { @apply bg-indigo-600 text-white; }
+    .vh-skip { @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3; }
+
+    /* Base styles for existing pages until their dedicated redesigns. */
+    .vh-existing { @apply space-y-4; }
+    .vh-existing h1 { @apply text-2xl font-bold tracking-tight; }
+    .vh-existing h2 { @apply text-xl font-bold; }
+    .vh-existing a:not([class]) { @apply font-semibold text-indigo-700 underline underline-offset-2; }
+    .vh-existing :where(button, input[type="submit"]):not([class]) { @apply vh-button vh-button-secondary; }
+    .vh-existing :where(input:not([type="hidden"], [type="submit"], [type="file"], [type="checkbox"]), select, textarea) { @apply vh-input max-w-full; }
+    .vh-existing td, .vh-existing th { @apply border-b border-slate-200 px-3 py-2 text-left; }
+}

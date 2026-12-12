@@ -1,143 +1,133 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cart</title>
-</head>
-<body>
+<x-site-layout title="Shopping cart">
+    <div class="vh-existing">
+        <h1>Shopping Cart</h1>
 
-    <h1>Shopping Cart</h1>
+            <x-validation-summary />
 
-    @if(session('error'))
-        <div>
-            {{ session('error') }}
-        </div>
-    @endif
+            @if($products->isEmpty())
+                <x-empty-state title="Your cart is empty"><a href="{{ route('products.index') }}">
+                    Continue Shopping
+                </a></x-empty-state>
+            @else
 
-    @if($products->isEmpty())
-        <p>Your cart is empty.</p>
+                @php
+                    $total = 0;
+                    $hasUnavailableProducts = false;
+                @endphp
 
-        <a href="{{ route('products.index') }}">
-            Continue Shopping
-        </a>
-    @else
+                <div class="overflow-x-auto"><table class="w-full bg-white">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
 
-        @php
-            $total = 0;
-            $hasUnavailableProducts = false;
-        @endphp
+                    <tbody>
+                        @foreach($products as $product)
 
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+                            @php
+                                $quantity = $cart[$product->id];
+                                $subtotal = $product->price * $quantity;
+                                $total += $subtotal;
+                                $isAvailable = $product->isAvailable();
 
-            <tbody>
-                @foreach($products as $product)
+                                if (!$isAvailable) {
+                                    $hasUnavailableProducts = true;
+                                }
+                            @endphp
 
-                    @php
-                        $quantity = $cart[$product->id];
-                        $subtotal = $product->price * $quantity;
-                        $total += $subtotal;
-                        $isAvailable = $product->isAvailable();
+                            <tr>
+                                <td>
+                                    {{ $product->name }}
 
-                        if (!$isAvailable) {
-                            $hasUnavailableProducts = true;
-                        }
-                    @endphp
+                                    @if(!$isAvailable)
+                                        <span style="color: red;">
+                                            (Unavailable)
+                                        </span>
+                                    @endif
+                                </td>
 
-                    <tr>
-                        <td>
-                            {{ $product->name }}
+                                <td>
+                                    {{ $product->price }}
+                                </td>
 
-                            @if(!$isAvailable)
-                                <span style="color: red;">
-                                    (Unavailable)
-                                </span>
-                            @endif
-                        </td>
+                                <td>
+                                    <form action="{{ route('cart.updateQuantity', $product) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        @method('PUT')
 
-                        <td>
-                            {{ $product->price }}
-                        </td>
+                                        <input
+                                            type="hidden"
+                                            name="quantityStatus"
+                                            value="decrease"
+                                        >
 
-                        <td>
-                            <form action="{{ route('cart.updateQuantity', $product) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('PUT')
+                                        <button type="submit">-</button>
+                                    </form>
 
-                                <input
-                                    type="hidden"
-                                    name="quantityStatus"
-                                    value="decrease"
-                                >
+                                    {{ $quantity }}
 
-                                <button type="submit">-</button>
-                            </form>
+                                    <form action="{{ route('cart.updateQuantity', $product) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        @method('PUT')
 
-                            {{ $quantity }}
+                                        <input
+                                            type="hidden"
+                                            name="quantityStatus"
+                                            value="increase"
+                                        >
 
-                            <form action="{{ route('cart.updateQuantity', $product) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('PUT')
+                                        <button type="submit" @disabled(!$isAvailable)>
+                                            +
+                                        </button>
+                                    </form>
+                                </td>
 
-                                <input
-                                    type="hidden"
-                                    name="quantityStatus"
-                                    value="increase"
-                                >
+                                <td>
+                                    {{ $subtotal }}
+                                </td>
 
-                                <button type="submit" @disabled(!$isAvailable)>
-                                    +
-                                </button>
-                            </form>
-                        </td>
+                                <td>
+                                    <form action="{{ route('cart.remove', $product) }}" method="POST">
+                                        @csrf
 
-                        <td>
-                            {{ $subtotal }}
-                        </td>
+                                        <button type="submit">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
 
-                        <td>
-                            <form action="{{ route('cart.remove', $product) }}" method="POST">
-                                @csrf
+                        @endforeach
+                    </tbody>
+                </table></div>
 
-                                <button type="submit">
-                                    Remove
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
+                <h2>
+                    Total: {{ $total }}
+                </h2>
 
-                @endforeach
-            </tbody>
-        </table>
+                @auth
+                <form action="{{ route('orders.store') }}" method="POST">
+                    @csrf
 
-        <h2>
-            Total: {{ $total }}
-        </h2>
+                    <button type="submit" @disabled($hasUnavailableProducts)>
+                        Checkout
+                    </button>
+                </form>
+                @else
+                    <a href="{{ route('login') }}" class="vh-button vh-button-primary">Sign in to place an order</a>
+                @endauth
 
-        <form action="{{ route('orders.store') }}" method="POST">
-            @csrf
+                @if($hasUnavailableProducts)
+                    <p style="color: red;">
+                        Please remove unavailable products before checkout.
+                    </p>
+                @endif
 
-            <button type="submit" @disabled($hasUnavailableProducts)>
-                Checkout
-            </button>
-        </form>
-
-        @if($hasUnavailableProducts)
-            <p style="color: red;">
-                Please remove unavailable products before checkout.
-            </p>
-        @endif
-
-    @endif
-
-</body>
-</html>
+            @endif
+    </div>
+</x-site-layout>
