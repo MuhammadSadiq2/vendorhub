@@ -95,18 +95,34 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCategoryRequest $request,Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        Gate::authorize('update',$category);
+        Gate::authorize('update', $category);
+
         $validated = $request->validated();
         $validated['slug'] = Str::slug($validated['name']);
-        if($request->hasFile('image'))
-        {
-            Storage::disk('public')->delete($category->image);
-            $imagePath = $request->file('image')->store('categories/images','public');
+
+        if ($request->hasFile('image')) {
+            $oldImage = $category->image;
+
+            $imagePath = $request->file('image')
+                ->store('categories/images', 'public');
+
             $validated['image'] = $imagePath;
+        } else {
+            unset($validated['image']);
         }
+
         $category->update($validated);
+
+        if (isset($oldImage) &&
+            $oldImage &&
+            $oldImage !== 'images/default-category.png' &&
+            $oldImage !== $category->image) {
+
+            Storage::disk('public')->delete($oldImage);
+        }
+
         return redirect()->route('categories.index');
     }
 
@@ -115,16 +131,16 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        Gate::authorize('delete',$category);
+        Gate::authorize('delete', $category);
+
         $category->delete();
-        if($category->image)
-        {
+
+        if ($category->image &&
+            $category->image !== 'images/default-category.png') {
+
             Storage::disk('public')->delete($category->image);
-            return redirect()->route('categories.index');
-        }elseif(!$category->image || $category->image == 'images/default-category.png')
-        {   
-            return redirect()->route('categories.index');
         }
-       
+
+        return redirect()->route('categories.index');
     }
 }
