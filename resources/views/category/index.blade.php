@@ -1,75 +1,61 @@
-<x-site-layout title="Categories" :admin="true">
-    <div class="vh-existing">
-        <h1>Categories</h1>
-        <x-validation-summary />
+@php($admin = auth()->user()?->hasRole('admin') ?? false)
 
-        <div>
-            <form action="{{ route('categories.index') }}" method="GET">
-                <label for="category-search">Search</label>
-                <input type="text" id="category-search" name="search" placeholder="Search category" value="{{ $current_search ?? old('search') }}">
-                @if (auth()->user()?->hasRole('admin'))
-                    <label for="status">Status</label>
-                    <select name="status" id="status">
-                    <option value="all" {{ $current_status == 'all' ? 'selected' : '' }}>All</option>
-                    <option value="1" {{ $current_status == '1' ? 'selected' : '' }}>Active</option>
-                    <option value="0" {{ $current_status == '0' ? 'selected' : '' }}>Inactive</option>
-                </select>
+<x-site-layout title="Categories" :admin="$admin">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 class="vh-heading">{{ $admin ? 'Categories' : 'Shop by category' }}</h1>
+        @if ($admin)
+            <a href="{{ route('categories.create') }}" class="vh-button vh-button-primary">Add category</a>
         @endif
+    </header>
+    <x-validation-summary />
 
-                <button type="submit">Search</button>
-            </form>
+    <form action="{{ route('categories.index') }}" method="GET" class="vh-surface mb-6 flex flex-wrap items-end gap-3 p-4">
+        <div class="w-full sm:max-w-xs">
+            <label for="category-search" class="mb-1.5 block text-sm font-semibold">Category name</label>
+            <input type="search" id="category-search" name="search" maxlength="255" class="vh-input w-full" value="{{ $current_search }}">
         </div>
+        @if ($admin)
+            <div>
+                <label for="status" class="mb-1.5 block text-sm font-semibold">Status</label>
+                <select name="status" id="status" class="vh-input">
+                    <option value="all" @selected($current_status === 'all')>All</option>
+                    <option value="1" @selected($current_status === '1')>Active</option>
+                    <option value="0" @selected($current_status === '0')>Inactive</option>
+                </select>
+            </div>
+        @endif
+        <button type="submit" class="vh-button vh-button-primary">Search</button>
+        @if (filled($current_search) || $current_status !== 'all')
+            <a href="{{ route('categories.index') }}" class="vh-button vh-button-secondary">Clear filters</a>
+        @endif
+    </form>
 
-        <div class="overflow-x-auto"><table class="w-full bg-white">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>slug</th>
-                    <th>Status</th>
-                    @if (auth()->user()?->hasRole('admin'))
-        <th>Actions</th>
-        @endif
-                    <th>Image</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($categories as $category)
-                    <tr>
-                        <td>{{ $category->name }}</td>
-                        <td>{{ $category->description }}</td>
-                        <td>{{ $category->slug }}</td>
-                        <td>
-                            <x-status-label :value="$category->is_active ? 'active' : 'inactive'" />
-                        </td>
-                        @if (auth()->user()?->hasRole('admin'))
-        <td>
-                            <a href="{{ route('categories.edit', $category->id) }}">Edit</a>
+    @if ($categories->isEmpty())
+        <x-empty-state title="No categories found">
+            @if (filled($current_search) || $current_status !== 'all')
+                Try a different category name or clear the filters.
+            @else
+                There are no categories to browse right now.
+            @endif
+        </x-empty-state>
+    @elseif ($admin)
+        @include('category.management-table')
+    @else
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($categories as $category)
+                <a href="{{ route('categories.show', $category) }}" class="vh-surface overflow-hidden hover:border-indigo-400">
+                    <x-store-image :path="$category->image" class="aspect-[16/9]" />
+                    <div class="p-5">
+                        <h2 class="break-words text-xl font-bold">{{ $category->name }}</h2>
+                        @if (filled($category->description))
+                            <p class="mt-1 line-clamp-2 break-words text-sm text-slate-600">{{ $category->description }}</p>
+                        @endif
+                        <span class="mt-4 block text-sm font-semibold text-indigo-700">View category <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    @endif
 
-                            <form action="{{ route('categories.destroy', $category->id) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" onclick="return confirm('Are you sure you want to delete this category?')">Delete</button>
-                            </form>
-                        </td>
-        @endif
-                        <td>
-                            @if($category->image)
-                                <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" width="50" height="50">
-                            @else
-                                <img src="{{ asset('images/default-category.png') }}" alt="{{ $category->name }}" width="50" height="50">
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table></div>
-        @if (auth()->user()?->hasRole('admin'))
-        <a href="{{ route('categories.create') }}">Add category</a>
-        @endif
-        @if ($categories->isEmpty())
-            <x-empty-state title="No categories found" />
-        @endif
-        {{ $categories->links() }}
-    </div>
+    <div class="mt-6">{{ $categories->links() }}</div>
 </x-site-layout>

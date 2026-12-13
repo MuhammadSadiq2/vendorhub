@@ -2,10 +2,10 @@
 
 @php
     $colors = match ($value) {
-        'active', 'delivered' => 'bg-emerald-50 text-emerald-800',
+        'active', 'delivered', 'in stock' => 'bg-emerald-50 text-emerald-800',
         'confirmed' => 'bg-indigo-50 text-indigo-800',
         'pending' => 'bg-amber-50 text-amber-900',
-        'cancelled' => 'bg-rose-50 text-rose-800',
+        'cancelled', 'out of stock', 'unavailable' => 'bg-rose-50 text-rose-800',
         default => 'bg-slate-100 text-slate-700',
     };
 @endphp
