@@ -2,7 +2,12 @@
 
 <x-site-layout title="Categories" :admin="$admin">
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 class="vh-heading">{{ $admin ? 'Categories' : 'Shop by category' }}</h1>
+        <div>
+            <h1 class="vh-heading">{{ $admin ? 'Categories' : 'Shop by category' }}</h1>
+            @if ($admin)
+                <p class="mt-2 text-sm text-slate-600">Organize products and manage category visibility.</p>
+            @endif
+        </div>
         @if ($admin)
             <a href="{{ route('categories.create') }}" class="vh-button vh-button-primary">Add category</a>
         @endif
@@ -39,6 +44,7 @@
             @endif
         </x-empty-state>
     @elseif ($admin)
+        <p class="mb-3 text-sm text-slate-600">{{ $categories->total() }} {{ Str::plural('category', $categories->total()) }}</p>
         @include('category.management-table')
     @else
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

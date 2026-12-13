@@ -24,6 +24,16 @@
     .vh-admin-link[aria-current="page"] { @apply bg-indigo-600 text-white; }
     .vh-skip { @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3; }
 
+    .vh-back { @apply inline-block text-sm font-semibold text-indigo-700 hover:underline; }
+    .vh-form-actions { @apply flex flex-wrap gap-3 border-t border-slate-200 pt-5; }
+    .vh-file { @apply block w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1 file:font-semibold file:text-indigo-800; }
+    .vh-table { @apply w-full text-left text-sm; }
+    .vh-table thead { @apply bg-slate-50 text-slate-700; }
+    .vh-table th, .vh-table td { @apply px-4 py-3 align-middle; }
+    .vh-table tbody tr { @apply border-t border-slate-200; }
+    .vh-table tbody th { @apply font-semibold; }
+    .vh-row-action { @apply inline-flex min-h-9 items-center rounded-md border border-slate-300 px-2.5 font-semibold hover:bg-slate-100; }
+
     /* Base styles for existing pages until their dedicated redesigns. */
     .vh-existing { @apply space-y-4; }
     .vh-existing h1 { @apply text-2xl font-bold tracking-tight; }

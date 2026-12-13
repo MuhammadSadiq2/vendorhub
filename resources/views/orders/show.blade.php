@@ -1,59 +1,69 @@
-<x-site-layout title="Order details" :admin="true">
-    <div class="vh-existing">
-        <h1>Order {{ $order->id }}</h1>
-        <div class="overflow-x-auto"><table class="w-full bg-white">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Subtotal</th>
-                </tr>
-            </thead>
+@php
+    $admin = auth()->user()->hasRole('admin');
+    $nextStatus = match ($order->status) {
+        'pending' => 'confirmed',
+        'confirmed' => 'delivered',
+        default => null,
+    };
+@endphp
+
+<x-site-layout :title="'Order #' . $order->id" :admin="$admin">
+    <a href="{{ route('orders.index') }}" class="vh-back">← {{ $admin ? 'All orders' : 'Your orders' }}</a>
+    <header class="mb-6 mt-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <h1 class="vh-heading">Order #{{ $order->id }}</h1>
+            <x-status-label :value="$order->status" />
+        </div>
+        <p class="mt-2 text-sm text-slate-600">Placed <time datetime="{{ $order->created_at->toIso8601String() }}">{{ $order->created_at->format('M j, Y, H:i') }}</time></p>
+    </header>
+    <x-validation-summary />
+
+    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <x-management-table label="Order items">
+            <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Subtotal</th></tr></thead>
             <tbody>
-                @foreach ($order->items as $item)
+                @forelse ($order->items as $item)
                     <tr>
-                        <td>{{ $item->product_name }}</td>
+                        <th scope="row">{{ $item->product_name }}</th>
                         <td>{{ $item->quantity }}</td>
-                        <td>{{ $item->price }}$</td>
-                        <td>{{ $item->getOrderItemTotal()}}$</td>
+                        <td class="tabular-nums">${{ number_format($item->price, 2) }}</td>
+                        <td class="font-semibold tabular-nums">${{ number_format($item->getOrderItemTotal(), 2) }}</td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="4">No line items recorded.</td></tr>
+                @endforelse
             </tbody>
+        </x-management-table>
 
-        </table></div>
-        @if (Auth::user()->hasRole('admin'))
-        <p><b>User name:</b> {{ $order->user->name }}</p>
-        @endif
-        <p><b>Total:</b> {{ $order->total }}</p>
+        <aside class="vh-surface space-y-4 p-5" aria-labelledby="order-summary-title">
+            <h2 id="order-summary-title" class="text-lg font-bold">Order summary</h2>
+            <dl class="space-y-3 text-sm">
+                @if ($admin)
+                    <div class="flex justify-between gap-4"><dt class="text-slate-600">Customer</dt><dd>{{ $order->user?->name ?? 'Deleted customer' }}</dd></div>
+                @endif
+                <div class="flex justify-between gap-4 border-t border-slate-200 pt-3 font-bold">
+                    <dt>Total</dt><dd class="tabular-nums">${{ number_format($order->total, 2) }}</dd>
+                </div>
+            </dl>
 
-        <p><b>Status:</b> <x-status-label :value="$order->status" /></p>
-        @if (auth()->user()->can('updateStatus', [$order, 'confirmed']) || auth()->user()->can('updateStatus', [$order, 'delivered']))
-        <form action="{{ route('orders.updateStatus', $order->id) }}" method="POST">
-            @csrf
-            @method('PUT')
-                    @switch($order->status)
-                        @case('pending')
-                            <input type="hidden" name="newStatus" value="confirmed">
-                            <input type="submit" value="Confirm Order" >
-                            @break
-                        @case('confirmed')
-                            <input type="hidden" name="newStatus" value="delivered">
-                            <input type="submit" value="Deliver Order" >
-                            @break
-
-                        @default
-                    @endswitch
-        </form>
-        @endif
-        @can('cancel', $order)
-        <form action="{{ route('orders.cancel', $order->id) }}" method="POST">
+            @if ($nextStatus)
+                @can('updateStatus', [$order, $nextStatus])
+                    <form action="{{ route('orders.updateStatus', $order) }}" method="POST">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="newStatus" value="{{ $nextStatus }}">
+                        <x-primary-button class="w-full">{{ $nextStatus === 'confirmed' ? 'Confirm order' : 'Mark as delivered' }}</x-primary-button>
+                    </form>
+                @endcan
+            @endif
+            @can('cancel', $order)
+                <form action="{{ route('orders.cancel', $order) }}" method="POST"
+                      onsubmit="return confirm('Cancel this order?')">
                     @csrf
                     @method('PUT')
-                    <button type="submit">Cancel</button>
+                    <x-danger-button class="w-full">Cancel order</x-danger-button>
                 </form>
-        @endcan
-        <p><b>Created At:</b> {{ $order->created_at->format('Y-m-d H:i') }}</p>
-        <br><a href="{{ route('orders.index') }}">Back</a>
+            @endcan
+        </aside>
     </div>
 </x-site-layout>

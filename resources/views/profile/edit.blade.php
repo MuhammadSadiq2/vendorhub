@@ -1,31 +1,20 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+<x-site-layout title="Profile" :admin="true">
+    <header class="mb-6">
+        <h1 class="vh-heading">Profile</h1>
+        <p class="mt-2 text-sm text-slate-600">Manage your contact details and password.</p>
+    </header>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            @unless (auth()->user()->hasRole('admin'))
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-            @endunless
+    <div class="max-w-2xl space-y-5">
+        <div class="vh-surface p-5 sm:p-7">
+            @include('profile.partials.update-profile-information-form')
         </div>
+        <div class="vh-surface p-5 sm:p-7">
+            @include('profile.partials.update-password-form')
+        </div>
+        @unless (auth()->user()->hasRole('admin'))
+            <div class="vh-surface border-rose-200 p-5 sm:p-7">
+                @include('profile.partials.delete-user-form')
+            </div>
+        @endunless
     </div>
-</x-app-layout>
+</x-site-layout>

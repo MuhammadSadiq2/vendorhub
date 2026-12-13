@@ -7,9 +7,11 @@
     <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="vh-heading">{{ $admin ? 'Products' : 'Shop the catalog' }}</h1>
-            @unless ($admin)
+            @if ($admin)
+                <p class="mt-2 text-sm text-slate-600">Manage listings, pricing, and stock.</p>
+            @else
                 <p class="mt-2 text-slate-600">Browse products or narrow your search by category.</p>
-            @endunless
+            @endif
         </div>
         @if ($admin)
             <a href="{{ route('products.create') }}" class="vh-button vh-button-primary">Add product</a>
@@ -56,6 +58,7 @@
             @endif
         </x-empty-state>
     @elseif ($admin)
+        <p class="mb-3 text-sm text-slate-600">{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</p>
         @include('products.management-table')
     @else
         <p class="mb-4 text-sm font-semibold text-slate-600">{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</p>

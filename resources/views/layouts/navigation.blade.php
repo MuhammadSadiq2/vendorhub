@@ -39,6 +39,9 @@
         <nav id="site-navigation" aria-label="{{ $admin ? 'Administration' : 'Main navigation' }}"
              class="hidden w-full flex-wrap gap-1 pt-3 lg:flex {{ $admin ? 'lg:flex-col lg:pt-8' : 'lg:w-auto lg:flex-1 lg:items-center lg:pt-0' }}"
              :class="{ 'hidden': !open, 'flex': open }">
+            @if ($admin)
+                <p class="w-full px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Management</p>
+            @endif
             @foreach ($links as [$label, $route, $pattern])
                 <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif
                    class="{{ $admin ? 'vh-admin-link' : 'vh-nav-link' }}">{{ $label }}</a>
@@ -46,7 +49,8 @@
 
             <div class="flex flex-wrap items-center gap-1 {{ $admin ? 'mt-4 border-t border-slate-700 pt-4 lg:flex-col lg:items-stretch' : 'lg:ml-auto' }}">
                 @if ($admin)
-                    <a href="{{ url('/') }}" class="vh-admin-link">Storefront</a>
+                    <p class="w-full px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Account and store</p>
+                    <a href="{{ url('/') }}" class="vh-admin-link">View storefront <span aria-hidden="true">&nearr;</span></a>
                     <a href="{{ route('cart.index') }}" class="vh-admin-link">Cart</a>
                 @endif
                 @auth

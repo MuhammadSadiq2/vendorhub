@@ -1,24 +1,13 @@
 <x-site-layout title="Edit category" :admin="true">
-    <div class="vh-existing">
-        <h1>Edit category</h1>
-        <form method="POST" enctype="multipart/form-data" action="{{route('categories.update', $category->id)}}" >
-            @csrf
-            @method('PUT')
-
-            <label>Name:</label>
-            <input type="text" name="name" value="{{old('name', $category->name)}}">
-            <br>
-            <label>Description:</label>
-            <input type="text" name="description" value="{{old('description', $category->description)}}">
-            <br>
-            <label>Is Active:</label>
-            <input type="checkbox" name="is_active" value="1">
-            <br>
-            <label>Image:</label>
-            <input type="file" name="image" accept="image/*">
-            <br>
-            <button type="submit">Update</button>
-            <x-validation-summary />
-        </form>
-    </div>
+    <a href="{{ route('categories.index') }}" class="vh-back">← All categories</a>
+    <h1 class="vh-heading mb-6 mt-3">Edit category</h1>
+    <form method="POST" action="{{ route('categories.update', $category) }}" enctype="multipart/form-data" class="vh-surface max-w-2xl space-y-5 p-5 sm:p-7">
+        @csrf
+        @method('PUT')
+        @include('category.fields', ['category' => $category])
+        <div class="vh-form-actions">
+            <x-primary-button>Save changes</x-primary-button>
+            <a href="{{ route('categories.index') }}" class="vh-button vh-button-secondary">Cancel</a>
+        </div>
+    </form>
 </x-site-layout>
