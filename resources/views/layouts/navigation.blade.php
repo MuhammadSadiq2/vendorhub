@@ -1,6 +1,7 @@
 @php
     $user = auth()->user();
     $isAdmin = $user?->hasRole('admin');
+    $cartQuantity = array_sum(session('cart', []));
     $links = $admin
         ? [
             ['Dashboard', 'dashboard', 'dashboard'],
@@ -9,11 +10,14 @@
             ['Orders', 'orders.index', 'orders.*'],
             ['Users', 'users.index', 'users.*'],
         ]
-        : [['Shop', 'products.index', 'products.*'], ['Cart', 'cart.index', 'cart.*']];
+        : [
+            ['Shop', 'products.index', 'products.*'],
+            ['Categories', 'categories.index', 'categories.*'],
+            ['Cart', 'cart.index', 'cart.*'],
+        ];
 
     if ($user && !$admin) {
         if (!$isAdmin) {
-            $links[] = ['Categories', 'categories.index', 'categories.*'];
             $links[] = ['Orders', 'orders.index', 'orders.*'];
         }
 
@@ -44,7 +48,14 @@
             @endif
             @foreach ($links as [$label, $route, $pattern])
                 <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif
-                   class="{{ $admin ? 'vh-admin-link' : 'vh-nav-link' }}">{{ $label }}</a>
+                   class="{{ $admin ? 'vh-admin-link' : 'vh-nav-link' }}">
+                    {{ $label }}
+                    @if ($route === 'cart.index')
+                        <span class="ms-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold tabular-nums text-indigo-900">
+                            {{ $cartQuantity }}<span class="sr-only"> {{ Str::plural('item', $cartQuantity) }}</span>
+                        </span>
+                    @endif
+                </a>
             @endforeach
 
             <div class="flex flex-wrap items-center gap-1 {{ $admin ? 'mt-4 border-t border-slate-700 pt-4 lg:flex-col lg:items-stretch' : 'lg:ml-auto' }}">

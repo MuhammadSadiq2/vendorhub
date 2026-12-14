@@ -24,14 +24,26 @@ class CartController extends Controller
         return redirect()->route('cart.index');
     }
 
-    public function index(Request $request){
-        $cart = $request->session()->get("cart",[]);
-        $productIds = array_keys($cart);
+    public function index(Request $request)
+    {
+        $session = $request->session();
+        $cart = $session->get('cart', []);
         $products = Product::with('category:id,is_active')
-        ->whereIn('id', $productIds)
-        ->get();
-        return view("cart.index",compact("products","cart"));
+            ->whereKey(array_keys($cart))
+            ->get();
 
+        $existingCart = array_intersect_key($cart, array_flip($products->modelKeys()));
+        $removedMissingItems = count($existingCart) < count($cart);
+
+        if ($removedMissingItems) {
+            $session->put('cart', $existingCart);
+        }
+
+        return view('cart.index', [
+            'products' => $products,
+            'cart' => $existingCart,
+            'removedMissingItems' => $removedMissingItems,
+        ]);
     }
 
     public function removeFromCart(Request $request, Product $product)

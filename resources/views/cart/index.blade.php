@@ -1,7 +1,6 @@
 @php
     $total = 0;
     $hasStockIssues = false;
-    $hasMissingItems = count($cart) > $products->count();
 @endphp
 
 <x-site-layout title="Shopping cart">
@@ -11,12 +10,12 @@
     </header>
     <x-validation-summary />
 
-    @if ($hasMissingItems)
-        <p role="alert" class="vh-alert border-amber-200 bg-amber-50 text-amber-900">A product in this cart has been removed from the catalog. Ordering from this cart is currently unavailable.</p>
+    @if ($removedMissingItems)
+        <p role="status" class="vh-alert border-amber-200 bg-amber-50 text-amber-900">Products that are no longer in the catalog were removed from your cart.</p>
     @endif
 
     @if ($products->isEmpty())
-        <x-empty-state :title="$hasMissingItems ? 'No items to display' : 'Your cart is empty'">
+        <x-empty-state title="Your cart is empty">
             <p class="mb-4">Browse the catalog to find products for your cart.</p>
             <a href="{{ route('products.index') }}" class="vh-button vh-button-primary">Browse products</a>
         </x-empty-state>
@@ -100,7 +99,7 @@
                 @auth
                     <form method="POST" action="{{ route('orders.store') }}">
                         @csrf
-                        <button type="submit" class="vh-button vh-button-primary w-full" @disabled($hasStockIssues || $hasMissingItems)>Place order</button>
+                        <button type="submit" class="vh-button vh-button-primary w-full" @disabled($hasStockIssues)>Place order</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="vh-button vh-button-primary w-full">Sign in to place an order</a>
