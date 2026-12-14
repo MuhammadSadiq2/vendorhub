@@ -24,14 +24,53 @@
         </div>
     </section>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
-        <a href="{{ auth()->check() ? route('categories.index') : route('products.index') . '#catalog-filters' }}" class="vh-surface block p-5 hover:border-indigo-400">
-            <span class="font-bold text-indigo-700">Shop by category <span aria-hidden="true">→</span></span>
-            <span class="mt-1 block text-sm text-slate-600">Narrow the catalog to what you’re looking for.</span>
-        </a>
-        <a href="{{ route('cart.index') }}" class="vh-surface block p-5 hover:border-indigo-400">
-            <span class="font-bold text-indigo-700">Your cart <span aria-hidden="true">→</span></span>
-            <span class="mt-1 block text-sm text-slate-600">Review your picks before placing an order.</span>
-        </a>
-    </div>
+    <section class="mt-10 sm:mt-12" aria-labelledby="home-categories">
+        <h2 id="home-categories" class="mb-4 text-2xl font-extrabold tracking-tight sm:text-3xl">Shop by category</h2>
+
+        @if ($categories->isEmpty())
+            <x-empty-state title="No categories to browse yet">
+                <a href="{{ route('products.index') }}" class="vh-button vh-button-secondary">Browse all products</a>
+            </x-empty-state>
+        @else
+            <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+                @foreach ($categories as $category)
+                    <li class="min-w-0">
+                        <a href="{{ route('products.index', ['category_id' => $category->id]) }}"
+                           class="vh-surface block h-full overflow-hidden hover:border-indigo-400">
+                            <x-store-image :path="$category->image" class="aspect-[4/3]" />
+                            <span class="block break-words px-4 py-3 text-sm font-bold text-slate-900">{{ $category->name }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    <section class="mt-10 sm:mt-12" aria-labelledby="home-products">
+        <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="home-products" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Latest products</h2>
+            <a href="{{ route('products.index') }}" class="vh-button vh-button-secondary">
+                View all products <span aria-hidden="true" class="ml-2">&rarr;</span>
+            </a>
+        </header>
+
+        @if ($products->isEmpty())
+            <x-empty-state title="No products in stock right now" />
+        @else
+            <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                @foreach ($products as $product)
+                    <li class="min-w-0">
+                        <a href="{{ route('products.show', $product) }}"
+                           class="vh-surface flex h-full flex-col overflow-hidden hover:border-indigo-400">
+                            <x-store-image :path="$product->image" class="aspect-[4/3]" />
+                            <div class="flex flex-1 flex-col px-4 py-3">
+                                <h3 class="break-words text-sm font-bold sm:text-base">{{ $product->name }}</h3>
+                                <p class="mt-auto pt-2 font-extrabold tabular-nums text-indigo-800">${{ number_format($product->price, 2) }}</p>
+                            </div>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 </x-site-layout>
