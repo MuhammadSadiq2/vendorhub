@@ -22,7 +22,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::resource('users', UserController::class)
-    ->except(['create', 'store'])
+    ->except(['create', 'store', 'show'])
     ->middleware('admin');
 
 Route::resource('categories',CategoryController::class)->except([
