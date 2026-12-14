@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Events\OrderPlaced;
+use App\Models\Category;
 use Illuminate\Support\Facades\Event;
 use App\Models\User;
 use App\Models\Product;
@@ -26,7 +27,7 @@ class OrderEventTest extends TestCase
     public function test_order_placed_event_is_dispatched_after_successful_order(): void
     {
         Event::fake();
-        $product = Product::factory()->create([
+        $product = Product::factory()->for(Category::factory()->state(['is_active' => true]))->create([
             'is_active' => true,
             'stock' => 10,
         ]);
@@ -54,7 +55,7 @@ class OrderEventTest extends TestCase
     public function test_order_placed_event_is_not_dispatched_when_order_fails(): void
     {
         Event::fake();
-        $product = Product::factory()->create([
+        $product = Product::factory()->for(Category::factory()->state(['is_active' => true]))->create([
             'is_active' => true,
             'stock' => 1,
         ]);

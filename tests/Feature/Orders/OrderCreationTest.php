@@ -90,7 +90,7 @@ public function test_authenticated_user_can_create_order(){
     public function test_user_cannot_create_order_with_out_of_stock_product(){
         $user = User::factory()->create();
         $this->actingAs($user);
-        $category = Category::factory()->create();
+        $category = Category::factory()->create(['is_active' => true]);
         $product = Product::factory()->for($category)->create([
             'price' => 100,
             'stock' => 1,
