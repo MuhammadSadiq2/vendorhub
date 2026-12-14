@@ -62,21 +62,21 @@
         @include('products.management-table')
     @else
         <p class="mb-4 text-sm font-semibold text-slate-600">{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</p>
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             @foreach ($products as $product)
                 @php($availability = $product->stock > 0 ? 'in stock' : 'out of stock')
                 <article class="vh-surface flex min-w-0 flex-col overflow-hidden">
                     <a href="{{ route('products.show', $product) }}" class="block focus-visible:outline-offset-[-4px]" aria-label="View {{ $product->name }}">
                         <x-store-image :path="$product->image" class="aspect-[4/3]" />
                     </a>
-                    <div class="flex flex-1 flex-col p-4 sm:p-5">
-                        <h2 class="break-words text-lg font-bold"><a href="{{ route('products.show', $product) }}" class="hover:text-indigo-700 hover:underline">{{ $product->name }}</a></h2>
+                    <div class="flex flex-1 flex-col p-3 sm:p-5">
+                        <h2 class="break-words text-base font-bold sm:text-lg"><a href="{{ route('products.show', $product) }}" class="hover:text-indigo-700 hover:underline">{{ $product->name }}</a></h2>
                         @if (filled($product->description))
                             <p class="mt-1 line-clamp-2 break-words text-sm text-slate-600">{{ $product->description }}</p>
                         @endif
                         <div class="mt-auto">
-                            <div class="flex flex-wrap items-center justify-between gap-2 py-4">
-                                <p class="text-xl font-extrabold tabular-nums">${{ number_format($product->price, 2) }}</p>
+                            <div class="flex flex-col items-start gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:py-4">
+                                <p class="text-lg font-extrabold tabular-nums sm:text-xl">${{ number_format($product->price, 2) }}</p>
                                 <x-status-label :value="$availability" />
                             </div>
                             <x-purchase-form :product="$product" :availability="$availability" />

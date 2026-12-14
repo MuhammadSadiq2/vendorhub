@@ -57,13 +57,13 @@
         @if ($products->isEmpty())
             <x-empty-state title="No products in stock right now" />
         @else
-            <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <ul class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                 @foreach ($products as $product)
                     <li class="min-w-0">
                         <a href="{{ route('products.show', $product) }}"
                            class="vh-surface flex h-full flex-col overflow-hidden hover:border-indigo-400">
                             <x-store-image :path="$product->image" class="aspect-[4/3]" />
-                            <div class="flex flex-1 flex-col px-4 py-3">
+                            <div class="flex flex-1 flex-col px-3 py-3 sm:px-4">
                                 <h3 class="break-words text-sm font-bold sm:text-base">{{ $product->name }}</h3>
                                 <p class="mt-auto pt-2 font-extrabold tabular-nums text-indigo-800">${{ number_format($product->price, 2) }}</p>
                             </div>
