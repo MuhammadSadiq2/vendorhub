@@ -2,6 +2,17 @@
 
 VendorHub is a Laravel e-commerce application with a public storefront, a customer account area, an administrator dashboard, and a REST API. Its backend handles stock reservation, order history, access control, and queued order confirmations.
 
+## Screenshots
+
+![VendorHub storefront homepage with catalog search and six product categories](docs/screenshots/storefront.webp)
+
+![VendorHub admin dashboard showing product, category, pending order, and customer counts](docs/screenshots/admin-dashboard.webp)
+
+- [Product catalog with search and category filters](docs/screenshots/product-catalog.webp)
+- [Mechanical keyboard product details](docs/screenshots/product-details.webp)
+- [Shopping cart with two products and an order summary](docs/screenshots/shopping-cart.webp)
+- [Admin order management with demo orders and fulfillment statuses](docs/screenshots/order-management.webp)
+
 ## Key features
 
 - **Storefront** — Browse active categories, search and filter the product catalog, and view product details. The homepage shows active categories and recent in-stock products.
